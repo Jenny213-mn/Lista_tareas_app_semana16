@@ -1,79 +1,90 @@
 import tkinter as tk
-from tkinter import ttk
 from servicios.tarea_servicio import TareaServicio
 
 class AppTkinter:
-    """Interfaz gráfica de la aplicación To-Do List"""
+
     def __init__(self, root):
         self.root = root
         self.root.title("Lista de Tareas")
         self.root.geometry("400x400")
 
-        # Servicio de tareas
         self.servicio = TareaServicio()
 
         # Campo de entrada
-        self.entry_descripcion = tk.Entry(root, width=30)
-        self.entry_descripcion.pack(pady=10)
-        self.entry_descripcion.bind("<Return>", self.agregar_tarea_event)  # Evento Enter
+        self.entry = tk.Entry(root, width=30)
+        self.entry.pack(pady=10)
 
         # Botones
-        self.btn_agregar = tk.Button(root, text="Añadir Tarea", command=self.agregar_tarea)
-        self.btn_agregar.pack(pady=5)
+        tk.Button(root, text="Añadir Tarea", command=self.agregar_tarea).pack()
+        tk.Button(root, text="Completar", command=self.completar_tarea).pack()
+        tk.Button(root, text="Eliminar", command=self.eliminar_tarea).pack()
 
-        self.btn_completar = tk.Button(root, text="Marcar Completada", command=self.marcar_completada)
-        self.btn_completar.pack(pady=5)
+        # Lista
+        self.lista = tk.Listbox(root, width=50)
+        self.lista.pack(pady=20)
+        self.lista.focus_set()  # importante
 
-        self.btn_eliminar = tk.Button(root, text="Eliminar", command=self.eliminar_tarea)
-        self.btn_eliminar.pack(pady=5)
-
-        # Listbox para mostrar tareas
-        self.listbox = tk.Listbox(root, width=50)
-        self.listbox.pack(pady=20)
-        self.listbox.bind("<Double-1>", self.marcar_completada_event)  # Doble clic opcional
-
-        # Diccionario para mapear índice de listbox con id de tarea
         self.id_map = {}
 
-    # ---------- Métodos ----------
-    def refrescar_lista(self):
-        """Actualiza el listbox con las tareas actuales"""
-        self.listbox.delete(0, tk.END)
+        # EVENTOS
+        self.entry.bind("<Return>", self.agregar_tarea_event)  # Enter
+        self.lista.bind("<Double-1>", self.completar_tarea_event)  # doble clic
+
+        self.root.bind("<c>", self.completar_tarea_event)
+        self.root.bind("<C>", self.completar_tarea_event)
+        self.root.bind("<Escape>", self.cerrar_app)
+
+        # DELETE SOLO EN LA LISTA (CLAVE)
+        self.root.bind_all("<Delete>", self.eliminar_tarea_event)
+    
+    # ---------------- FUNCIONES ----------------
+
+    def refrescar(self):
+        self.lista.delete(0, tk.END)
         self.id_map.clear()
-        for index, tarea in enumerate(self.servicio.listar_tareas()):
-            display = tarea.descripcion
+
+        for i, tarea in enumerate(self.servicio.listar_tareas()):
+            texto = tarea.descripcion
             if tarea.completada:
-                display += " [Hecho]"
-            self.listbox.insert(tk.END, display)
-            self.id_map[index] = tarea.id
+                texto += " [Hecho]"
+            self.lista.insert(tk.END, texto)
+            self.id_map[i] = tarea.id
+
+        self.lista.focus_set()  # mantiene foco
 
     def agregar_tarea(self):
-        descripcion = self.entry_descripcion.get().strip()
-        if descripcion:
-            self.servicio.agregar_tarea(descripcion)
-            self.entry_descripcion.delete(0, tk.END)
-            self.refrescar_lista()
+        texto = self.entry.get().strip()
+        if texto:
+            self.servicio.agregar_tarea(texto)
+            self.entry.delete(0, tk.END)
+            self.refrescar()
 
     def agregar_tarea_event(self, event):
         self.agregar_tarea()
 
     def eliminar_tarea(self):
-        try:
-            index = self.listbox.curselection()[0]
-            tarea_id = self.id_map[index]
+        seleccion = self.lista.curselection()
+
+        if seleccion:
+            i = seleccion[0]
+            tarea_id = self.id_map[i]
             self.servicio.eliminar_tarea(tarea_id)
-            self.refrescar_lista()
-        except IndexError:
-            pass
+            self.refrescar()
 
-    def marcar_completada(self):
-        try:
-            index = self.listbox.curselection()[0]
-            tarea_id = self.id_map[index]
+    def eliminar_tarea_event(self, event):
+        self.eliminar_tarea()
+
+    def completar_tarea(self):
+        seleccion = self.lista.curselection()
+
+        if seleccion:
+            i = seleccion[0]
+            tarea_id = self.id_map[i]
             self.servicio.completar_tarea(tarea_id)
-            self.refrescar_lista()
-        except IndexError:
-            pass
+            self.refrescar()
 
-    def marcar_completada_event(self, event):
-        self.marcar_completada()
+    def completar_tarea_event(self, event):
+        self.completar_tarea()
+
+    def cerrar_app(self, event):
+        self.root.destroy()
