@@ -1,15 +1,22 @@
-# Lista de Tareas - Aplicación GUI con Tkinter
+# Lista de Tareas - Aplicación GUI con Tkinter SEMANA 16(MEJORADA)
 ---
 ## Descripción
 
-Esta aplicación es una lista de tareas (To-Do List) desarrollada en Python utilizando Tkinter. Permite al usuario gestionar sus tareas diarias de forma interactiva.
+Esta aplicación es una lista de tareas (To-Do List) desarrollada en Python utilizando Tkinter. Permite al usuario gestionar sus tareas diarias de forma interactiva, incorporando tanto el uso del mouse como atajos de teclado para mejorar la experiencia de uso.
 
 ## Funcionalidades
 
-*  Añadir nuevas tareas
-*  Marcar tareas como completadas
-*  Eliminar tareas
-*  Mostrar estado de tareas como `[Hecho]`
+* ✅ Añadir nuevas tareas
+* ✔️ Marcar tareas como completadas
+* ❌ Eliminar tareas
+* 🎯 Mostrar estado de tareas como `[Hecho]`
+
+## Atajos de Teclado
+
+* Enter → Añadir tarea
+* C → Marcar tarea como completada
+* Delete / Backspace → Eliminar tarea
+* Escape → Cerrar la aplicación
 
 ##  Interfaz Gráfica
 
