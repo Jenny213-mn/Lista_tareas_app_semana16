@@ -6,10 +6,10 @@ Esta aplicación es una lista de tareas (To-Do List) desarrollada en Python util
 
 ## Funcionalidades
 
-* ✅ Añadir nuevas tareas
-* ✔️ Marcar tareas como completadas
-* ❌ Eliminar tareas
-* 🎯 Mostrar estado de tareas como `[Hecho]`
+*  Añadir nuevas tareas
+*  Marcar tareas como completadas
+*  Eliminar tareas
+*  Mostrar estado de tareas como `[Hecho]`
 
 ##  Interfaz Gráfica
 
